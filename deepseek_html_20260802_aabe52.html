@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚠️ 系统警告 - 无限循环</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #000;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: "Microsoft YaHei", sans-serif;
+            overflow: hidden;
+            cursor: default;
+        }
+        .warning {
+            background: #1a0000;
+            border: 6px solid #ff0000;
+            border-radius: 20px;
+            padding: 50px 80px;
+            text-align: center;
+            box-shadow: 0 0 80px rgba(255, 0, 0, 0.8);
+            animation: pulse 0.6s infinite alternate;
+            user-select: none;
+        }
+        .warning h1 {
+            color: #ff0000;
+            font-size: 80px;
+            letter-spacing: 8px;
+            text-shadow: 0 0 40px #ff0000;
+            animation: blink 0.8s infinite;
+        }
+        .warning .count {
+            color: #ff2222;
+            font-size: 140px;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 0 0 60px #ff0000;
+        }
+        .warning p {
+            color: #ff8888;
+            font-size: 32px;
+            margin-top: 10px;
+        }
+        .warning .sub {
+            color: #aa5555;
+            font-size: 20px;
+            margin-top: 30px;
+            animation: blink 1.2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 60px rgba(255,0,0,0.3); transform: scale(1); }
+            100% { box-shadow: 0 0 150px rgba(255,0,0,0.9); transform: scale(1.02); }
+        }
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+        .footer {
+            position: fixed;
+            bottom: 20px;
+            right: 30px;
+            color: #333;
+            font-size: 14px;
+            font-family: Arial;
+            opacity: 0.3;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        /* 退出提示（只有 Alt+F4 有效） */
+        .exit-hint {
+            position: fixed;
+            bottom: 20px;
+            left: 30px;
+            color: #222;
+            font-size: 12px;
+            font-family: Arial;
+            opacity: 0.2;
+            z-index: 9999;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="warning" id="warningBox">
+        <h1>⚠️ 病毒警报</h1>
+        <div class="count" id="virusCount">10</div>
+        <p>你的电脑检测到 <strong style="color:#ff0000;" id="countDisplay">10</strong> 个高危病毒！</p>
+        <p class="sub">🛑 系统已被锁定！请勿关机！</p>
+    </div>
+
+    <div class="footer">愚人节快乐 🎉</div>
+    <div class="exit-hint">按 Alt+F4 可退出</div>
+
+    <script>
+        // ========== 强制无限全屏 ==========
+        function forceFullscreen() {
+            const el = document.documentElement;
+            if (el.requestFullscreen) {
+                el.requestFullscreen().catch(() => {});
+            } else if (el.webkitRequestFullscreen) {
+                el.webkitRequestFullscreen();
+            } else if (el.msRequestFullscreen) {
+                el.msRequestFullscreen();
+            }
+        }
+
+        // 页面加载立即全屏
+        window.addEventListener('load', function() {
+            setTimeout(forceFullscreen, 300);
+        });
+
+        // 监听全屏变化：如果退出全屏，强制再次进入（无限循环）
+        document.addEventListener('fullscreenchange', function() {
+            if (!document.fullscreenElement) {
+                setTimeout(forceFullscreen, 100);
+            }
+        });
+        document.addEventListener('webkitfullscreenchange', function() {
+            if (!document.webkitFullscreenElement) {
+                setTimeout(forceFullscreen, 100);
+            }
+        });
+        document.addEventListener('msfullscreenchange', function() {
+            if (!document.msFullscreenElement) {
+                setTimeout(forceFullscreen, 100);
+            }
+        });
+
+        // ========== 病毒数字不断变化 ==========
+        let countEl = document.getElementById('virusCount');
+        let countDisplay = document.getElementById('countDisplay');
+
+        setInterval(() => {
+            let newCount = Math.floor(Math.random() * 11) + 10;
+            countEl.textContent = newCount;
+            countDisplay.textContent = newCount;
+            countEl.style.color = '#ff0000';
+            countDisplay.style.color = '#ff0000';
+            setTimeout(() => {
+                countEl.style.color = '#ff2222';
+                countDisplay.style.color = '#ff0000';
+            }, 200);
+        }, 800);
+
+        // ========== 背景闪烁 ==========
+        setInterval(() => {
+            document.body.style.backgroundColor = '#0a0000';
+            setTimeout(() => {
+                document.body.style.backgroundColor = '#000';
+            }, 300);
+        }, 3000);
+
+        // ========== 🚫 拦截所有快捷键（除了 Alt+F4） ==========
+        document.addEventListener('keydown', function(e) {
+            const key = e.key;
+            const ctrl = e.ctrlKey;
+            const alt = e.altKey;
+            const shift = e.shiftKey;
+            const meta = e.metaKey; // Windows键 / Command键
+
+            // ✅ 允许 Alt+F4（浏览器无法拦截，但系统会处理）
+            if (alt && key === 'F4') {
+                // 不拦截，让系统正常处理关闭窗口
+                return true;
+            }
+
+            // ❌ 拦截 ESC（退出全屏）
+            if (key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                // 强制重新全屏
+                setTimeout(forceFullscreen, 50);
+                return false;
+            }
+
+            // ❌ 拦截 F11（全屏切换）
+            if (key === 'F11') {
+                e.preventDefault();
+                e.stopPropagation();
+                setTimeout(forceFullscreen, 50);
+                return false;
+            }
+
+            // ❌ 拦截 F12（开发者工具）
+            if (key === 'F12') {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+
+            // ❌ 拦截 Ctrl+W（关闭标签页）
+            if (ctrl && (key === 'w' || key === 'W')) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+
+            // ❌ 拦截 Ctrl+T（新标签页）
+            if (ctrl && (key === 't' || key === 'T')) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+
+            // ❌ 拦截 Ctrl+N（新窗口）
+            if (ctrl && (key === 'n' || key === 'N')) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+
+            // ❌ 拦截 Ctrl+Shift+Esc（任务管理器）- 浏览器无法拦截系统级快捷键
+            // 但我们可以拦截页面内的
+
+            // ❌ 拦截 Ctrl+R / F5（刷新）
+            if ((ctrl && (key === 'r' || key === 'R')) || key === 'F5') {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+
+            // ❌ 拦截 Alt+Tab（切换窗口）- 系统级，无法拦截
+            // ❌ 拦截 Alt+F4 以外的 Alt+组合键
+            if (alt && key !== 'F4') {
+                // 允许 Alt+F4 通过，其他 Alt 组合键拦截
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+
+            // ❌ 拦截 Ctrl+Shift+I（开发者工具）
+            if (ctrl && shift && (key === 'i' || key === 'I')) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+
+            // ❌ 拦截 Ctrl+U（查看源代码）
+            if (ctrl && (key === 'u' || key === 'U')) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+
+            // ❌ 拦截 Windows键 / Command键（系统级，无法完全拦截，但可以阻止页面响应）
+            if (meta) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+
+            // ❌ 拦截 Ctrl+P（打印）
+            if (ctrl && (key === 'p' || key === 'P')) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+
+            // ❌ 拦截 Ctrl+S（保存）
+            if (ctrl && (key === 's' || key === 'S')) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+
+            // ❌ 拦截 Ctrl+F（查找）
+            if (ctrl && (key === 'f' || key === 'F')) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+
+            // ❌ 拦截 Ctrl+H（历史记录）
+            if (ctrl && (key === 'h' || key === 'H')) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+
+            // ❌ 拦截 Ctrl+J（下载记录）
+            if (ctrl && (key === 'j' || key === 'J')) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+
+            // ❌ 拦截 Ctrl+K（搜索）
+            if (ctrl && (key === 'k' || key === 'K')) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+
+            // ❌ 拦截 Ctrl+O（打开文件）
+            if (ctrl && (key === 'o' || key === 'O')) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+
+            // ❌ 拦截 Ctrl+Shift+Delete（清除缓存）
+            if (ctrl && shift && (key === 'Delete' || key === 'delete')) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+
+            // 其他所有功能键（F1-F12 除了 F4 和 F11）
+            if (key.startsWith('F') && key !== 'F4' && key !== 'F11') {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+
+            // 阻止默认行为（安全起见）
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        });
+
+        // ========== 额外拦截：阻止右键菜单 ==========
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        // ========== 点击页面强制全屏 ==========
+        document.addEventListener('click', function() {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
+                setTimeout(forceFullscreen, 50);
+            }
+        });
+
+        // ========== 每 2 秒检查全屏状态 ==========
+        setInterval(function() {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
+                forceFullscreen();
+            }
+        }, 2000);
+
+        // ========== 阻止拖拽、选中 ==========
+        document.addEventListener('selectstart', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        document.addEventListener('dragstart', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        console.log('😈 愚人节快乐！只有 Alt+F4 能拯救你！');
+    </script>
+
+</body>
+</html>
